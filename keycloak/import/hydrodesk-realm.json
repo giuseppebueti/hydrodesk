@@ -1,0 +1,212 @@
+{
+  "realm": "hydrodesk",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "clients": [
+    {
+      "clientId": "hydrodesk-frontend",
+      "name": "HydroDesk Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://127.0.0.1:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://127.0.0.1:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "15e6e992-f0d5-4d54-b5a9-206cf858c4d8",
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Administrator",
+      "email": "admin@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "76fd8d8e-63d0-435f-9444-3bd7f4287f79",
+      "username": "dispatcher",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Dispatcher",
+      "email": "dispatcher@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "4dcb1d99-fb44-4650-8d1f-4be7d46bd7fb",
+      "username": "technician",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Technician",
+      "email": "technician@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "d27f0e18-c8db-420d-8e44-6fda0392bef6",
+      "username": "accountant",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Accountant",
+      "email": "accountant@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "48f01c53-f2a3-45de-89e8-3973c89c73ff",
+      "username": "tech_junior_1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Junior 1",
+      "email": "tech.junior1@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "3d8c3ebd-b546-42a0-83cf-c79492556c6c",
+      "username": "tech_junior_2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Junior 2",
+      "email": "tech.junior2@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "173738ab-5712-4f8e-a17e-7f9320d65084",
+      "username": "tech_senior_1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Senior 1",
+      "email": "tech.senior1@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "7f9fa6ef-1455-4a8d-9b2f-68518f13a302",
+      "username": "tech_senior_2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Senior 2",
+      "email": "tech.senior2@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "81283d9d-ddfe-4a82-a257-fcc7d17c89e5",
+      "username": "tech_expert_1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Expert 1",
+      "email": "tech.expert1@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "bc2aeffc-89df-4a18-b557-1808d1d5f81a",
+      "username": "tech_expert_2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Expert 2",
+      "email": "tech.expert2@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "36f65fbe-e4b6-4a39-ad59-c9fda660ef39",
+      "username": "tech_principal_1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Principal 1",
+      "email": "tech.principal1@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "f2dffb8d-fa1a-4c9f-8d73-59f9a4d18e68",
+      "username": "tech_principal_2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tech Principal 2",
+      "email": "tech.principal2@hydrodesk.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

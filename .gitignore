@@ -1,0 +1,25 @@
+# Java
+target/
+*.class
+*.jar
+
+# Node/Angular
+node_modules/
+dist/
+build/
+coverage/
+.angular/
+**/.angular/
+
+# Environment and logs
+.env
+.env.*
+*.log
+
+# IDE/system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

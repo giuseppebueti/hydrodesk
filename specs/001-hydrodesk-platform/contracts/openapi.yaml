@@ -1,0 +1,1752 @@
+openapi: 3.0.3
+info:
+  title: HydroDesk Platform API
+  version: 1.0.0
+  description: Versioned REST API for HydroDesk office, dispatch, technician, inventory, notification, and reporting workflows.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Customers
+  - name: Installations
+  - name: Requests
+  - name: Jobs
+  - name: Technician
+  - name: Inventory
+  - name: Notifications
+  - name: Reports
+  - name: Users
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Authenticate an internal user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /customers:
+    get:
+      tags: [Customers]
+      summary: Search customers
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paged customers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedCustomerSummary'
+    post:
+      tags: [Customers]
+      summary: Create customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+      responses:
+        '201':
+          description: Created customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerDetail'
+
+  /customers/{id}:
+    get:
+      tags: [Customers]
+      summary: Get customer detail
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Customer detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerDetail'
+    put:
+      tags: [Customers]
+      summary: Update customer
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+      responses:
+        '200':
+          description: Updated customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerDetail'
+
+  /installations:
+    get:
+      tags: [Installations]
+      summary: List installations
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Paged installations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedInstallationResponse'
+    post:
+      tags: [Installations]
+      summary: Create installation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstallationRequest'
+      responses:
+        '201':
+          description: Created installation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallationResponse'
+
+  /installations/{id}:
+    get:
+      tags: [Installations]
+      summary: Get installation detail
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Installation detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallationResponse'
+    put:
+      tags: [Installations]
+      summary: Update installation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstallationRequest'
+      responses:
+        '200':
+          description: Updated installation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallationResponse'
+
+  /installations/{id}/compliance:
+    get:
+      tags: [Installations, Reports]
+      summary: Get compliance evidence for an installation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Installation service history and evidence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceEvidenceResponse'
+
+  /requests:
+    get:
+      tags: [Requests]
+      summary: List service requests
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Paged service requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedServiceRequestResponse'
+    post:
+      tags: [Requests]
+      summary: Create service request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceRequestCreate'
+      responses:
+        '201':
+          description: Created service request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceRequestResponse'
+
+  /requests/{id}:
+    get:
+      tags: [Requests]
+      summary: Get service request detail
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Service request detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceRequestResponse'
+
+  /requests/{id}/status:
+    patch:
+      tags: [Requests]
+      summary: Update service request status
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceRequestStatusUpdate'
+      responses:
+        '200':
+          description: Updated service request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceRequestResponse'
+
+  /requests/unscheduled:
+    get:
+      tags: [Requests, Jobs]
+      summary: List requests ready for scheduling
+      responses:
+        '200':
+          description: Ready-to-schedule requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceRequestResponse'
+
+  /requests/{id}/schedule:
+    post:
+      tags: [Requests, Jobs]
+      summary: Schedule a service request into a job
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleRequest'
+      responses:
+        '201':
+          description: Created scheduled job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+
+  /jobs:
+    get:
+      tags: [Jobs]
+      summary: List dispatch jobs
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ServiceRequestStatus'
+      responses:
+        '200':
+          description: Jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobResponse'
+
+  /jobs/technicians:
+    get:
+      tags: [Jobs]
+      summary: List active technicians for dispatch
+      responses:
+        '200':
+          description: Active technicians
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechnicianResponse'
+
+  /jobs/{id}:
+    get:
+      tags: [Jobs]
+      summary: Get job detail
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Job detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+
+  /jobs/{id}/assign:
+    post:
+      tags: [Jobs]
+      summary: Assign or reassign a technician team
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignTechniciansRequest'
+      responses:
+        '200':
+          description: Assignment updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+
+  /jobs/{id}/status:
+    post:
+      tags: [Jobs]
+      summary: Transition job lifecycle status
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobLifecycleTransitionRequest'
+      responses:
+        '200':
+          description: Lifecycle transition result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobLifecycleResponse'
+
+  /inventory/parts:
+    get:
+      tags: [Inventory]
+      summary: List inventory parts
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paged parts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedPartResponse'
+    post:
+      tags: [Inventory]
+      summary: Create inventory part
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartCreateRequest'
+      responses:
+        '201':
+          description: Created part
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartResponse'
+
+  /inventory/parts/low-stock:
+    get:
+      tags: [Inventory]
+      summary: List low-stock parts
+      responses:
+        '200':
+          description: Low-stock parts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PartResponse'
+
+  /jobs/{id}/materials:
+    get:
+      tags: [Inventory, Jobs]
+      summary: List materials used on a job
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Job material usage
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobMaterialResponse'
+    post:
+      tags: [Inventory, Jobs]
+      summary: Add material usage to a job
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialUsageRequest'
+      responses:
+        '201':
+          description: Material usage added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobMaterialResponse'
+
+  /technician/my-jobs:
+    get:
+      tags: [Technician]
+      summary: List jobs assigned to the current technician
+      responses:
+        '200':
+          description: Technician worklist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechnicianJobSummary'
+
+  /technician/jobs/{id}:
+    get:
+      tags: [Technician]
+      summary: Get assigned technician job detail
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Technician job detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianJobDetail'
+
+  /technician/jobs/{id}/start:
+    post:
+      tags: [Technician]
+      summary: Start an assigned job
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Started job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianJobDetail'
+
+  /technician/jobs/{id}/documentation:
+    post:
+      tags: [Technician]
+      summary: Save technician documentation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentationRequest'
+      responses:
+        '200':
+          description: Updated job detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianJobDetail'
+
+  /technician/jobs/{id}/attachments:
+    post:
+      tags: [Technician]
+      summary: Register job attachment metadata
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachmentCreateRequest'
+      responses:
+        '201':
+          description: Attachment metadata registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentResponse'
+
+  /technician/jobs/{id}/signature:
+    post:
+      tags: [Technician]
+      summary: Register customer signature metadata
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignatureCreateRequest'
+      responses:
+        '201':
+          description: Signature metadata registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignatureResponse'
+
+  /technician/jobs/{id}/complete:
+    post:
+      tags: [Technician]
+      summary: Complete an assigned job
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteJobRequest'
+      responses:
+        '200':
+          description: Completed job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianJobDetail'
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: List notification attempts
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/NotificationStatus'
+      responses:
+        '200':
+          description: Paged notification logs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedNotificationLogResponse'
+
+  /notifications/{id}/retry:
+    post:
+      tags: [Notifications]
+      summary: Retry a failed notification
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Retried notification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationLogResponse'
+
+  /notifications/reminders/due:
+    post:
+      tags: [Notifications]
+      summary: Queue due maintenance reminders
+      parameters:
+        - name: through
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Reminder queue result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceReminderRunResponse'
+
+  /reports/kpi:
+    get:
+      tags: [Reports]
+      summary: Get KPI dashboard data
+      parameters:
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: KPI summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KpiResponse'
+
+  /reports/profitability:
+    get:
+      tags: [Reports]
+      summary: Get job profitability report
+      parameters:
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Profitability report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfitabilityResponse'
+
+  /reports/export:
+    get:
+      tags: [Reports]
+      summary: Export report data as CSV
+      parameters:
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: CSV export
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /users:
+    get:
+      tags: [Users]
+      summary: List users
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Paged users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedUserSummary'
+    post:
+      tags: [Users]
+      summary: Create user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        '201':
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+
+  /users/{id}:
+    put:
+      tags: [Users]
+      summary: Update user
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+    delete:
+      tags: [Users]
+      summary: Delete user
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Deleted user
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Get current user profile
+      responses:
+        '200':
+          description: Current profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+    put:
+      tags: [Users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    FromDate:
+      name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    ToDate:
+      name: to
+      in: query
+      schema:
+        type: string
+        format: date
+  responses:
+    Unauthorized:
+      description: Authentication failed or token expired
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+  schemas:
+    ApiErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    AuthResponse:
+      type: object
+      required: [accessToken, tokenType, expiresIn, roles]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+
+    Role:
+      type: string
+      enum: [ADMINISTRATOR, DISPATCHER, TECHNICIAN, ACCOUNTANT]
+    CustomerType:
+      type: string
+      enum: [RESIDENTIAL, BUSINESS]
+    CustomerStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+    InstallationType:
+      type: string
+      enum: [PLUMBING, HEATING, COOLING, WATER_HEATER, OTHER]
+    InstallationStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, DECOMMISSIONED]
+    ServiceRequestType:
+      type: string
+      enum: [MAINTENANCE, REPAIR, INSTALLATION, RENOVATION, EMERGENCY]
+    ServiceRequestPriority:
+      type: string
+      enum: [LOW, NORMAL, HIGH, EMERGENCY]
+    ServiceRequestSourceChannel:
+      type: string
+      enum: [PHONE, OFFICE, WEB, WHATSAPP]
+    ServiceRequestStatus:
+      type: string
+      enum: [RECEIVED, SURVEY_DONE, QUOTE_SENT, QUOTE_ACCEPTED, TO_SCHEDULE, SCHEDULED, IN_PROGRESS, COMPLETED, PARTIALLY_PAID, PAID, REFUSED_BY_CLIENT, REFUSED_BY_US, CLOSED, ON_HOLD, CANCELLED]
+    TechnicianSeniority:
+      type: string
+      enum: [JUNIOR, SENIOR, EXPERT, PRINCIPAL]
+    NotificationChannel:
+      type: string
+      enum: [WHATSAPP]
+    NotificationEventType:
+      type: string
+      enum: [SCHEDULED_CONFIRMATION, EMERGENCY_RECEIVED, JOB_STARTED, JOB_COMPLETED, MAINTENANCE_REMINDER]
+    NotificationStatus:
+      type: string
+      enum: [PENDING, SENDING, SENT, FAILED]
+
+    PagedCustomerSummary:
+      allOf:
+        - $ref: '#/components/schemas/PagedResponseBase'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/CustomerSummary'
+    PagedInstallationResponse:
+      allOf:
+        - $ref: '#/components/schemas/PagedResponseBase'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/InstallationResponse'
+    PagedServiceRequestResponse:
+      allOf:
+        - $ref: '#/components/schemas/PagedResponseBase'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/ServiceRequestResponse'
+    PagedPartResponse:
+      allOf:
+        - $ref: '#/components/schemas/PagedResponseBase'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/PartResponse'
+    PagedNotificationLogResponse:
+      allOf:
+        - $ref: '#/components/schemas/PagedResponseBase'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/NotificationLogResponse'
+    PagedUserSummary:
+      allOf:
+        - $ref: '#/components/schemas/PagedResponseBase'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/UserSummary'
+    PagedResponseBase:
+      type: object
+      required: [content, page, size, totalElements, totalPages, first, last]
+      properties:
+        content:
+          type: array
+          items: {}
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+
+    CustomerRequest:
+      type: object
+      required: [type, phone, status]
+      properties:
+        type:
+          $ref: '#/components/schemas/CustomerType'
+        fullName:
+          type: string
+        companyName:
+          type: string
+        taxCode:
+          type: string
+        vatNumber:
+          type: string
+        phone:
+          type: string
+        whatsappPhone:
+          type: string
+        email:
+          type: string
+          format: email
+        address:
+          type: string
+        notes:
+          type: string
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
+    CustomerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          $ref: '#/components/schemas/CustomerType'
+        fullName:
+          type: string
+        companyName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
+        duplicateWarnings:
+          type: array
+          items:
+            type: string
+    CustomerDetail:
+      allOf:
+        - $ref: '#/components/schemas/CustomerSummary'
+        - type: object
+          properties:
+            taxCode:
+              type: string
+            vatNumber:
+              type: string
+            whatsappPhone:
+              type: string
+            address:
+              type: string
+            notes:
+              type: string
+            installations:
+              type: array
+              items:
+                $ref: '#/components/schemas/InstallationResponse'
+
+    InstallationRequest:
+      type: object
+      required: [customerId, type, status]
+      properties:
+        customerId:
+          type: integer
+          format: int64
+        type:
+          $ref: '#/components/schemas/InstallationType'
+        brand:
+          type: string
+        model:
+          type: string
+        serialNumber:
+          type: string
+        installDate:
+          type: string
+          format: date
+        nextServiceDate:
+          type: string
+          format: date
+        location:
+          type: string
+        notes:
+          type: string
+        status:
+          $ref: '#/components/schemas/InstallationStatus'
+    InstallationResponse:
+      allOf:
+        - $ref: '#/components/schemas/InstallationRequest'
+        - type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            customerName:
+              type: string
+
+    ServiceRequestCreate:
+      type: object
+      required: [customerId, location, type, description, sourceChannel]
+      properties:
+        customerId:
+          type: integer
+          format: int64
+        installationId:
+          type: integer
+          format: int64
+        location:
+          type: string
+        type:
+          $ref: '#/components/schemas/ServiceRequestType'
+        description:
+          type: string
+        priority:
+          $ref: '#/components/schemas/ServiceRequestPriority'
+        sourceChannel:
+          $ref: '#/components/schemas/ServiceRequestSourceChannel'
+        preferredAppointmentAt:
+          type: string
+          format: date-time
+    ServiceRequestStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+    ServiceRequestResponse:
+      allOf:
+        - $ref: '#/components/schemas/ServiceRequestCreate'
+        - type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            customerName:
+              type: string
+            status:
+              $ref: '#/components/schemas/ServiceRequestStatus'
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    ScheduleRequest:
+      type: object
+      required: [technicianIds, scheduledStart, scheduledEnd]
+      properties:
+        technicianIds:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+            format: int64
+        scheduledStart:
+          type: string
+          format: date-time
+        scheduledEnd:
+          type: string
+          format: date-time
+    AssignTechniciansRequest:
+      type: object
+      required: [technicianIds]
+      properties:
+        technicianIds:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+            format: int64
+    TechnicianAssignment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        seniority:
+          $ref: '#/components/schemas/TechnicianSeniority'
+    TechnicianResponse:
+      allOf:
+        - $ref: '#/components/schemas/TechnicianAssignment'
+        - type: object
+          properties:
+            userId:
+              type: integer
+              format: int64
+            dailyCost:
+              type: number
+            active:
+              type: boolean
+    JobResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        serviceRequestId:
+          type: integer
+          format: int64
+        customerId:
+          type: integer
+          format: int64
+        customerName:
+          type: string
+        installationId:
+          type: integer
+          format: int64
+        requestType:
+          $ref: '#/components/schemas/ServiceRequestType'
+        technicians:
+          type: array
+          items:
+            $ref: '#/components/schemas/TechnicianAssignment'
+        scheduledStart:
+          type: string
+          format: date-time
+        scheduledEnd:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+    MaterialUsageRequest:
+      type: object
+      required: [partId, quantity]
+      properties:
+        partId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          minimum: 1
+    MaterialReturnRequest:
+      allOf:
+        - $ref: '#/components/schemas/MaterialUsageRequest'
+    JobLifecycleTransitionRequest:
+      type: object
+      required: [targetStatus]
+      properties:
+        targetStatus:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+        override:
+          type: boolean
+        completionNotes:
+          type: string
+        materialsUsed:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialUsageRequest'
+        materialsReturned:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialReturnRequest'
+    JobLifecycleResponse:
+      type: object
+      properties:
+        jobId:
+          type: integer
+          format: int64
+        previousStatus:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+        currentStatus:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        completionNotes:
+          type: string
+
+    PartCreateRequest:
+      type: object
+      required: [sku, name, stockQuantity, minStockThreshold, unitCost]
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        stockQuantity:
+          type: integer
+          minimum: 0
+        minStockThreshold:
+          type: integer
+          minimum: 0
+        unitCost:
+          type: number
+        active:
+          type: boolean
+    PartResponse:
+      allOf:
+        - $ref: '#/components/schemas/PartCreateRequest'
+        - type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            lowStock:
+              type: boolean
+    JobMaterialResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        jobId:
+          type: integer
+          format: int64
+        partId:
+          type: integer
+          format: int64
+        partSku:
+          type: string
+        partName:
+          type: string
+        quantity:
+          type: integer
+        unitCostSnapshot:
+          type: number
+        createdBy:
+          type: integer
+          format: int64
+        usedAt:
+          type: string
+          format: date-time
+
+    TechnicianJobSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        serviceRequestId:
+          type: integer
+          format: int64
+        customerId:
+          type: integer
+          format: int64
+        customerName:
+          type: string
+        location:
+          type: string
+        requestType:
+          $ref: '#/components/schemas/ServiceRequestType'
+        scheduledStart:
+          type: string
+          format: date-time
+        scheduledEnd:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+    TechnicianJobDetail:
+      allOf:
+        - $ref: '#/components/schemas/TechnicianJobSummary'
+        - type: object
+          properties:
+            installationId:
+              type: integer
+              format: int64
+            internalNotes:
+              type: string
+            completionNotes:
+              type: string
+            attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/AttachmentResponse'
+            signature:
+              $ref: '#/components/schemas/SignatureResponse'
+    DocumentationRequest:
+      type: object
+      properties:
+        technicalNotes:
+          type: string
+        materialsUsed:
+          type: string
+    AttachmentCreateRequest:
+      type: object
+      required: [type, fileName, contentType, sizeBytes, storageKey]
+      properties:
+        type:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        storageKey:
+          type: string
+    AttachmentResponse:
+      allOf:
+        - $ref: '#/components/schemas/AttachmentCreateRequest'
+        - type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            jobId:
+              type: integer
+              format: int64
+            installationId:
+              type: integer
+              format: int64
+            uploadedBy:
+              type: integer
+              format: int64
+            uploadedAt:
+              type: string
+              format: date-time
+    SignatureCreateRequest:
+      type: object
+      required: [signerName, storageKey]
+      properties:
+        signerName:
+          type: string
+        storageKey:
+          type: string
+        capturedAt:
+          type: string
+          format: date-time
+    SignatureResponse:
+      allOf:
+        - $ref: '#/components/schemas/SignatureCreateRequest'
+        - type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            jobId:
+              type: integer
+              format: int64
+
+    NotificationLogResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        jobId:
+          type: integer
+          format: int64
+        customerId:
+          type: integer
+          format: int64
+        channel:
+          $ref: '#/components/schemas/NotificationChannel'
+        eventType:
+          $ref: '#/components/schemas/NotificationEventType'
+        recipientPhone:
+          type: string
+        payloadSummary:
+          type: string
+        provider:
+          type: string
+        providerMessageId:
+          type: string
+        status:
+          $ref: '#/components/schemas/NotificationStatus'
+        attemptCount:
+          type: integer
+        lastAttemptAt:
+          type: string
+          format: date-time
+        errorMessage:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MaintenanceReminderRunResponse:
+      type: object
+      properties:
+        queued:
+          type: integer
+
+    KpiResponse:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        totalJobs:
+          type: integer
+        completedJobs:
+          type: integer
+        inProgressJobs:
+          type: integer
+        emergencyRequests:
+          type: integer
+        unpaidInvoices:
+          type: integer
+        invoiceTotal:
+          type: number
+        materialCostTotal:
+          type: number
+        technicianWorkloads:
+          type: array
+          items:
+            $ref: '#/components/schemas/TechnicianWorkload'
+        interventionTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/InterventionTypeCount'
+    TechnicianWorkload:
+      type: object
+      properties:
+        technicianId:
+          type: integer
+          format: int64
+        technicianName:
+          type: string
+        jobCount:
+          type: integer
+    InterventionTypeCount:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ServiceRequestType'
+        count:
+          type: integer
+    ProfitabilityResponse:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        totalJobs:
+          type: integer
+        lossMakingJobs:
+          type: integer
+        totalQuotedAmount:
+          type: number
+        totalCost:
+          type: number
+        totalMargin:
+          type: number
+        teamPerformances:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamPerformance'
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobProfitability'
+    TeamPerformance:
+      type: object
+      properties:
+        teamKey:
+          type: string
+        teamName:
+          type: string
+        jobCount:
+          type: integer
+        nearQuoteCount:
+          type: integer
+        lossCount:
+          type: integer
+        totalQuotedAmount:
+          type: number
+        totalCost:
+          type: number
+        totalMargin:
+          type: number
+        averageCostRatio:
+          type: number
+        team:
+          type: array
+          items:
+            $ref: '#/components/schemas/TechnicianResponse'
+    JobProfitability:
+      allOf:
+        - $ref: '#/components/schemas/JobResponse'
+        - type: object
+          properties:
+            completedAt:
+              type: string
+              format: date-time
+            quotedAmount:
+              type: number
+            materialCost:
+              type: number
+            returnedMaterialCost:
+              type: number
+            netMaterialCost:
+              type: number
+            laborCost:
+              type: number
+            totalCost:
+              type: number
+            margin:
+              type: number
+            loss:
+              type: boolean
+            teamName:
+              type: string
+            team:
+              type: array
+              items:
+                $ref: '#/components/schemas/TechnicianResponse'
+            materialLines:
+              type: array
+              items:
+                $ref: '#/components/schemas/MaterialCostLine'
+    MaterialCostLine:
+      type: object
+      properties:
+        partSku:
+          type: string
+        partName:
+          type: string
+        quantity:
+          type: integer
+        returnedQuantity:
+          type: integer
+        unitCostSnapshot:
+          type: number
+        grossCost:
+          type: number
+        returnedCost:
+          type: number
+        netCost:
+          type: number
+    ComplianceEvidenceResponse:
+      type: object
+      properties:
+        installationId:
+          type: integer
+          format: int64
+        installationLabel:
+          type: string
+        nextServiceDate:
+          type: string
+          format: date
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplianceJobEvidence'
+    ComplianceJobEvidence:
+      type: object
+      properties:
+        jobId:
+          type: integer
+          format: int64
+        requestType:
+          $ref: '#/components/schemas/ServiceRequestType'
+        status:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+        scheduledStart:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        completionNotes:
+          type: string
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttachmentResponse'
+        signature:
+          $ref: '#/components/schemas/SignatureResponse'
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobMaterialResponse'
+
+    UserCreateRequest:
+      type: object
+      required: [username, displayName, password, roles, active]
+      properties:
+        username:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
+    UserUpdateRequest:
+      type: object
+      required: [displayName, roles, active]
+      properties:
+        displayName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
+    UserProfileUpdate:
+      type: object
+      required: [displayName]
+      properties:
+        displayName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
